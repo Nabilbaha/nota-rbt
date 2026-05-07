@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Fertigasi Smart | Fertigation Learning Hub</title>
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- A-Frame for AR (WebXR) -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f9f0;
+      color: #1e2f1e;
+      scroll-behavior: smooth;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: #0b3b2f;
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .logo {
+      color: #e9f5e1;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .logo i {
+      color: #7bcb5e;
+      margin-right: 8px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #f1f9ec;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.05rem;
+      transition: 0.2s;
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: #c8f0b1;
+      border-bottom-color: #a0e07c;
+    }
+    /* sections */
+    .section {
+      padding: 3rem 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .active-section {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #174e38;
+    }
+    h2 {
+      font-size: 1.9rem;
+      margin: 1.2rem 0 0.8rem;
+      color: #1f6e4a;
+    }
+    h3 {
+      font-size: 1.4rem;
+      color: #2a6e47;
+      margin-top: 1rem;
+    }
+    .hero {
+      background: linear-gradient(135deg, #d9f0cc, #b8e0a2);
+      border-radius: 2rem;
+      padding: 2rem 2.5rem;
+      margin-bottom: 2rem;
+    }
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      margin: 2rem 0;
+    }
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      flex: 1 1 260px;
+      box-shadow: 0 12px 22px -12px rgba(0,0,0,0.1);
+      transition: 0.2s;
+      border-left: 6px solid #5cbf4a;
+    }
+    .card i {
+      font-size: 2.2rem;
+      color: #3b9e2c;
+      margin-bottom: 0.5rem;
+    }
+    /* Note section styling */
+    .note-container {
+      background: #fefce6;
+      border-radius: 2rem;
+      padding: 1.8rem;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    }
+    .note-card {
+      background: white;
+      border-radius: 1.2rem;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      border-left: 8px solid #47b532;
+    }
+    .note-card h4 {
+      color: #1d6b3c;
+      font-size: 1.3rem;
+    }
+    /* exercise (quiz) area */
+    .quiz-area {
+      background: #fff7e8;
+      border-radius: 2rem;
+      padding: 1.8rem;
+      margin-top: 1rem;
+    }
+    .question {
+      background: white;
+      border-radius: 1.2rem;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f9f9f2;
+      padding: 0.6rem 1rem;
+      border-radius: 3rem;
+      cursor: pointer;
+      transition: 0.1s;
+      border: 1px solid #dbebd0;
+    }
+    .option:hover {
+      background: #e8f3e2;
+    }
+    input[type="radio"] {
+      accent-color: #2e9e44;
+      width: 18px;
+      height: 18px;
+    }
+    .quiz-feedback {
+      margin-top: 1.5rem;
+      font-weight: 600;
+      background: #e9f3e3;
+      padding: 0.8rem;
+      border-radius: 2rem;
+      text-align: center;
+    }
+    button {
+      background: #2c7a47;
+      border: none;
+      color: white;
+      padding: 0.7rem 1.6rem;
+      font-weight: 600;
+      border-radius: 2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+    button:hover {
+      background: #1e5e38;
+      transform: scale(0.97);
+    }
+    /* AR section */
+    .ar-container {
+      background: #d9e9d1;
+      border-radius: 2rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .ar-scene-box {
+      background: #1f3b2c;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      margin: 1rem 0;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+      height: 480px;
+    }
+    a-scene {
+      height: 100%;
+      width: 100%;
+    }
+    .ar-instruction {
+      background: #eef5e9;
+      padding: 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+    }
+    footer {
+      background: #0b3b2f;
+      color: #cde2c2;
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+    }
+
+    /* ========= CHATBOT STYLES (Bottom Right) ========= */
+    .chatbot-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      font-family: 'Inter', sans-serif;
+    }
+    .chat-toggle-btn {
+      background: #2c7a47;
+      width: 60px;
+      height: 60px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      color: white;
+      font-size: 28px;
+    }
+    .chat-toggle-btn:hover {
+      background: #1e5e38;
+      transform: scale(1.02);
+    }
+    .chat-window {
+      position: absolute;
+      bottom: 80px;
+      right: 0;
+      width: 350px;
+      max-width: calc(100vw - 40px);
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: 0.2s;
+      border: 1px solid #cde2ce;
+    }
+    .chat-header {
+      background: #0b3b2f;
+      color: white;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+    .chat-header span i {
+      margin-right: 8px;
+    }
+    .close-chat {
+      background: none;
+      border: none;
+      color: #c8f0c0;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      line-height: 1;
+    }
+    .close-chat:hover {
+      color: white;
+      transform: none;
+      background: none;
+    }
+    .chat-messages {
+      height: 320px;
+      overflow-y: auto;
+      padding: 16px;
+      background: #fbfef7;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bot-msg, .user-msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .bot-msg {
+      background: #e9f3e3;
+      color: #1a3a2a;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .user-msg {
+      background: #2c7a47;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-area {
+      display: flex;
+      border-top: 1px solid #dbebd0;
+      background: white;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+    .chat-input-area input {
+      flex: 1;
+      border: 1px solid #caddc8;
+      border-radius: 40px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .chat-input-area input:focus {
+      border-color: #2c7a47;
+    }
+    .chat-input-area button {
+      background: #2c7a47;
+      border: none;
+      color: white;
+      border-radius: 40px;
+      padding: 0 16px;
+      margin: 0;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .chat-input-area button:hover {
+      background: #1e5e38;
+      transform: none;
+    }
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 550px) {
+      .chat-window {
+        width: 300px;
+        right: 0;
+        bottom: 75px;
+      }
+      .chat-messages {
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo"><i class="fas fa-seedling"></i> FertiGrow</div>
+  <ul class="nav-links">
+    <li><a href="#" data-page="home" class="nav-link active">🏠 Home</a></li>
+    <li><a href="#" data-page="note" class="nav-link">📘 Nota</a></li>
+    <li><a href="#" data-page="exercise" class="nav-link">✍️ Latihan</a></li>
+    <li><a href="#" data-page="ar" class="nav-link">🥽 AR</a></li>
+  </ul>
+</nav>
+
+<!-- ================= HOME SECTION ================= -->
+<section id="home" class="section active-section">
+  <div class="hero">
+    <h1><i class="fas fa-tint"></i> Sistem Fertigasi Pintar</h1>
+    <p>Fertigasi adalah kaedah penanaman moden yang menggabungkan baja (fertilizer) dengan air (irigasi) secara terus ke akar tanaman. Ia menjimatkan air, baja, dan meningkatkan hasil tanaman secara optimum.</p>
+    <p style="margin-top: 1rem;"><strong>🔬 Mengapa Fertigasi?</strong> Kawalan tepat, pertumbuhan seragam, dan sesuai untuk pertanian bandar.</p>
+  </div>
+  <h2><i class="fas fa-info-circle"></i> Gambaran Keseluruhan</h2>
+  <div class="card-grid">
+    <div class="card"><i class="fas fa-water"></i><h3>Jimat Air</h3><p>Penggunaan air sehingga 70% kurang berbanding kaedah tradisional.</p></div>
+    <div class="card"><i class="fas fa-flask"></i><h3>Efisiensi Baja</h3><p>Nutrien terus ke zon akar, penyerapan maksimum.</p></div>
+    <div class="card"><i class="fas fa-chart-line"></i><h3>Hasil Lebih Tinggi</h3><p>Tanaman sihat, pertumbuhan pesat & hasil konsisten.</p></div>
+    <div class="card"><i class="fas fa-microchip"></i><h3>Automasi</h3><p>Boleh dikawal dengan sistem timer & sensor moden.</p></div>
+  </div>
+  <div style="background: #e2f0da; border-radius: 1.5rem; padding: 1rem 1.8rem; margin-top: 1rem;">
+    <i class="fas fa-leaf"></i> <strong>Komponen utama:</strong> Tangki nutrien, pam air, paip titisan, medium tanam (cocopeat), dan sistem kawalan.
+  </div>
+</section>
+
+<!-- ================= NOTE SECTION ================= -->
+<section id="note" class="section">
+  <h2><i class="fas fa-book-open"></i> Nota Fertigasi</h2>
+  <div class="note-container">
+    <div class="note-card">
+      <h4><i class="fas fa-graduation-cap"></i> 1. Pengenalan Fertigasi</h4>
+      <p>Sistem fertigasi menggabungkan teknologi pengairan dan pembajaan. Larutan baja dilarutkan dalam air dan diedarkan melalui paip ke akar tanaman. Sesuai untuk tanaman seperti cili, tomato, timun, dan sayuran daun.</p>
+    </div>
+    <div class="note-card">
+      <h4><i class="fas fa-cogs"></i> 2. Komponen Sistem Fertigasi</h4>
+      <ul style="margin-left: 1.4rem; margin-top: 8px;">
+        <li>Tangki simpanan air & baja (AB Mix)</li>
+        <li>Pam tenggelam / pam air</li>
+        <li>Paip utama & paip titisan (drip tape)</li>
+        <li>Penapis (filter) untuk mengelak tersumbat</li>
+        <li>Pemasa (timer) dan injap kawalan</li>
+        <li>Polybag / grow tray dengan medium cocopeat</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h4><i class="fas fa-chart-simple"></i> 3. Kelebihan Fertigasi</h4>
+      <p>✓ Penjimatan air sehingga 50-70%<br>✓ Penggunaan baja lebih efisien (kurang sisa)<br>✓ Tanaman bebas dari rumpai dan penyakit bawaan tanah<br>✓ Sesuai untuk kawasan sempit (urban farming)<br>✓ Hasil tanaman lebih seragam & berkualiti</p>
+    </div>
+    <div class="note-card">
+      <h4><i class="fas fa-hand-sparkles"></i> 4. Langkah-Langkah Asas</h4>
+      <p>1. Sediakan rak atau struktur penanaman.<br>2. Letakkan polybag berisi cocopeat.<br>3. Pasang paip titisan dan sambung ke tangki nutrien.<br>4. Campurkan baja A dan B mengikut nisbah (biasanya 1:1).<br>5. Jadual pengairan: 2-5 kali sehari bergantung cuaca.<br>6. Pantau EC dan pH larutan (sangat penting).</p>
+    </div>
+  </div>
+  <div style="background: #cbe5bc; border-radius: 1rem; padding: 1rem; margin-top: 1rem; text-align: center;">
+    <i class="fas fa-lightbulb"></i> <strong>Petua:</strong> Pastikan pH larutan antara 5.5 - 6.5 untuk penyerapan nutrien optimum.
+  </div>
+</section>
+
+<!-- ================= EXERCISE (QUIZ) SECTION ================= -->
+<section id="exercise" class="section">
+  <h2><i class="fas fa-puzzle-piece"></i> Uji Kefahaman - Kuiz Fertigasi</h2>
+  <div class="quiz-area">
+    <form id="quizForm">
+      <!-- Soalan 1 -->
+      <div class="question">
+        <p><strong>1️⃣ Apakah maksud 'Fertigasi'?</strong></p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="A"> A) Penanaman secara hidroponik tanpa air</label>
+          <label class="option"><input type="radio" name="q1" value="B"> B) Gabungan pembajaan dan pengairan melalui air</label>
+          <label class="option"><input type="radio" name="q1" value="C"> C) Sistem pengairan menggunakan air hujan sahaja</label>
+          <label class="option"><input type="radio" name="q1" value="D"> D) Teknik menanam di dalam pasu biasa</label>
+        </div>
+      </div>
+      <!-- Soalan 2 -->
+      <div class="question">
+        <p><strong>2️⃣ Antara berikut, yang manakah BUKAN komponen utama sistem fertigasi?</strong></p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q2" value="A"> A) Tangki larutan baja</label>
+          <label class="option"><input type="radio" name="q2" value="B"> B) Pam air</label>
+          <label class="option"><input type="radio" name="q2" value="C"> C) Bajak sawah</label>
+          <label class="option"><input type="radio" name="q2" value="D"> D) Paip titisan</label>
+        </div>
+      </div>
+      <!-- Soalan 3 -->
+      <div class="question">
+        <p><strong>3️⃣ Apakah medium tanam yang biasa digunakan dalam fertigasi?</strong></p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="A"> A) Tanah liat</label>
+          <label class="option"><input type="radio" name="q3" value="B"> B) Pasir sungai</label>
+          <label class="option"><input type="radio" name="q3" value="C"> C) Cocopeat</label>
+          <label class="option"><input type="radio" name="q3" value="D"> D) Kompos daun</label>
+        </div>
+      </div>
+      <!-- Soalan 4 -->
+      <div class="question">
+        <p><strong>4️⃣ Salah satu kelebihan fertigasi adalah...</strong></p>
+        <div class="options">
+          <label class="option"><input type="radio" name="q4" value="A"> A) Penggunaan air yang lebih tinggi</label>
+          <label class="option"><input type="radio" name="q4" value="B"> B) Kos penyelenggaraan sangat mahal</label>
+          <label class="option"><input type="radio" name="q4" value="C"> C) Jimat baja dan air</label>
+          <label class="option"><input type="radio" name="q4" value="D"> D) Memerlukan tanah yang luas</label>
+        </div>
+      </div>
+      <button type="button" id="submitQuiz">Semak Jawapan</button>
+    </form>
+    <div id="quizFeedback" class="quiz-feedback">
+      ✨ Tekan 'Semak Jawapan' untuk lihat skor anda.
+    </div>
+  </div>
+  <div style="margin-top: 1.5rem; background: #ddedd3; border-radius: 1.2rem; padding: 1rem;">
+    <i class="fas fa-trophy"></i> <strong>Cabaran:</strong> Cuba dapatkan 4/4! Fertigasi adalah masa depan pertanian mampan.
+  </div>
+</section>
+
+<!-- ================= AR SECTION (A-FRAME) ================= -->
+<section id="ar" class="section">
+  <h2><i class="fas fa-vr-cardboard"></i> Realiti Tambahan (AR) – Terokai Sistem Fertigasi</h2>
+  <div class="ar-container">
+    <p><i class="fas fa-cube"></i> Lihat model 3D sistem fertigasi. Gerakkan peranti atau klik & seret untuk melihat dari sudut lain. (Jika guna telefon, 'View in AR' mungkin tersedia pada peranti yang menyokong WebXR).</p>
+    <div class="ar-scene-box">
+      <a-scene embedded ar-ui="enabled: true" vr-mode-ui="enabled: true" keyboard-shortcuts="enterVR: true">
+        <a-entity light="type: ambient; intensity: 0.6"></a-entity>
+        <a-entity light="type: directional; intensity: 0.8; position: 2 5 3"></a-entity>
+        <a-grid helper="size: 3 3 3" position="0 -0.8 0" material="color: #7cb56b; opacity: 0.35"></a-grid>
+        <a-box position="-1.2 0 -1" width="0.8" height="0.9" depth="0.8" color="#4aa3df" material="roughness: 0.3; metalness:0.1">
+          <a-text value="Tangki Air" align="center" color="white" scale="0.4 0.4 0.4" position="0 0.55 0"></a-text>
+        </a-box>
+        <a-cylinder radius="0.35" height="0.4" color="#c0392b" position="-0.4 -0.5 -1.1">
+          <a-text value="Pam" align="center" color="white" scale="0.3 0.3 0.3" position="0 0.25 0"></a-text>
+        </a-cylinder>
+        <a-cylinder rotation="0 0 90" radius="0.07" height="2.2" color="#7f8c8d" position="0.2 -0.2 -0.8"></a-cylinder>
+        <a-tube rotation="0 -20 0" radius="0.045" height="2" color="#95a5a6" position="0.8 -0.2 0.2" arc="180"></a-tube>
+        <a-cylinder radius="0.3" height="0.2" color="#b87333" position="1.2 -0.7 0.6"></a-cylinder>
+        <a-cone radius-bottom="0.22" radius-top="0.05" height="0.55" color="#5cb85c" position="1.2 -0.45 0.6"></a-cone>
+        <a-sphere radius="0.12" color="#6fbf4c" position="1.2 -0.2 0.6"></a-sphere>
+        <a-cylinder radius="0.3" height="0.2" color="#b87333" position="1.5 -0.7 -0.2"></a-cylinder>
+        <a-cone radius-bottom="0.2" radius-top="0.05" height="0.55" color="#67b13d" position="1.5 -0.45 -0.2"></a-cone>
+        <a-cylinder radius="0.3" height="0.2" color="#b87333" position="0.9 -0.7 -0.8"></a-cylinder>
+        <a-cone radius-bottom="0.22" radius-top="0.05" height="0.55" color="#4cae4c" position="0.9 -0.45 -0.8"></a-cone>
+        <a-text value="💧 Fertigasi System" align="center" color="#102b10" scale="0.5 0.5 0.5" position="-1 1.2 -1.2"></a-text>
+        <a-text value="Nutrient Solution →" align="left" color="#2c5e2e" scale="0.35 0.35 0.35" position="0.1 0.3 -1.2"></a-text>
+        <a-torus position="-1.5 0.2 -1.5" radius="0.3" radius-tubular="0.03" color="#2ecc71"></a-torus>
+        <a-sphere position="-1.8 0.1 -1.3" radius="0.1" color="#f1c40f"></a-sphere>
+      </a-scene>
+    </div>
+    <div class="ar-instruction">
+      <i class="fas fa-mouse-pointer"></i> <strong>Interaksi:</strong> Pada desktop: klik & drag untuk putar pandangan. Pada mudah alih: gerak peranti atau sentuh & seret.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <i class="fas fa-leaf"></i> FertiGrow – Belajar Fertigasi secara interaktif. Sumber untuk petani moden & usahawan tani.
+</footer>
+
+<!-- ================= CHATBOT BOTTOM RIGHT ================= -->
+<div class="chatbot-container">
+  <div class="chat-toggle-btn" id="chatToggleBtn">
+    <i class="fas fa-comment-dots"></i>
+  </div>
+  <div id="chatWindow" class="chat-window hidden">
+    <div class="chat-header">
+      <span><i class="fas fa-robot"></i> Tanya AI Fertigasi</span>
+      <button class="close-chat" id="closeChatBtn"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="bot-msg">🌱 Hai! Saya pembantu pintar FertiGrow. Tanya apa-apa tentang fertigasi: contohnya "Apakah fertigasi?", "komponen utama", "pH sesuai", "cara jadual" atau "kuiz" 😊</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Taip soalan anda..." autocomplete="off">
+      <button id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navigation & section
+  const sections = { home: document.getElementById('home'), note: document.getElementById('note'), exercise: document.getElementById('exercise'), ar: document.getElementById('ar') };
+  const navLinks = document.querySelectorAll('.nav-link');
+  function showSection(sectionId) {
+    Object.values(sections).forEach(section => { if(section) section.classList.remove('active-section'); });
+    if(sections[sectionId]) sections[sectionId].classList.add('active-section');
+    navLinks.forEach(link => { const page = link.getAttribute('data-page'); if(page === sectionId) link.classList.add('active'); else link.classList.remove('active'); });
+  }
+  navLinks.forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); const pageId = link.getAttribute('data-page'); if(pageId) showSection(pageId); }); });
+  
+  // Quiz logic
+  const correctAnswers = { q1: 'B', q2: 'C', q3: 'C', q4: 'C' };
+  document.getElementById('submitQuiz').addEventListener('click', () => {
+    let score = 0;
+    if (document.querySelector('input[name="q1"]:checked')?.value === correctAnswers.q1) score++;
+    if (document.querySelector('input[name="q2"]:checked')?.value === correctAnswers.q2) score++;
+    if (document.querySelector('input[name="q3"]:checked')?.value === correctAnswers.q3) score++;
+    if (document.querySelector('input[name="q4"]:checked')?.value === correctAnswers.q4) score++;
+    let msg = `✅ Anda mendapat ${score} / 4. `;
+    if (score === 4) msg += "🎉 Tahniah! Perfect!";
+    else if (score >= 2) msg += "👍 Bagus, cuba ulang nota.";
+    else msg += "📖 Baca nota & cuba lagi!";
+    document.getElementById('quizFeedback').innerHTML = msg;
+  });
+  
+  // ==================== CHATBOT AI (Rule-based + smart responses) ====================
+  const chatMessagesDiv = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendChatBtn');
+  const chatWindow = document.getElementById('chatWindow');
+  const toggleBtn = document.getElementById('chatToggleBtn');
+  const closeChatBtn = document.getElementById('closeChatBtn');
+  
+  function addMessage(message, isUser = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add(isUser ? 'user-msg' : 'bot-msg');
+    msgDiv.innerHTML = message;
+    chatMessagesDiv.appendChild(msgDiv);
+    chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+  }
+  
+  function getBotReply(userMsg) {
+    const msg = userMsg.toLowerCase().trim();
+    // Fertigasi basic info
+    if (msg.includes("fertigasi") && (msg.includes("apa") || msg.includes("definisi") || msg.includes("maksud"))) {
+      return "🌿 Fertigasi ialah kaedah penanaman yang menggabungkan pembajaan (fertilizer) dan pengairan (irigasi) melalui air. Larutan baja dialirkan terus ke akar tanaman menggunakan sistem paip titisan. Menjimatkan air & baja serta meningkatkan hasil.";
+    } else if (msg.includes("komponen") || (msg.includes("apa sahaja") && msg.includes("sistem"))) {
+      return "📦 Komponen utama fertigasi: Tangki larutan baja (AB), pam air, paip utama & paip titisan, penapis, timer, dan polybag berisi cocopeat.";
+    } else if (msg.includes("kelebihan") || msg.includes("faedah")) {
+      return "✅ Kelebihan fertigasi: Jimat air (50-70%), penggunaan baja efisien, tiada rumpai, penyakit bawaan tanah berkurang, sesuai untuk kawasan terhad, hasil lebih tinggi & seragam.";
+    } else if (msg.includes("ph") || msg.includes("nilai ph") || msg.includes("keasidan")) {
+      return "⚗️ pH larutan nutrien yang ideal untuk fertigasi adalah antara 5.5 hingga 6.5. Ini memastikan penyerapan nutrien maksimum oleh akar tanaman.";
+    } else if (msg.includes("jadual") || msg.includes("masa") || msg.includes("kekerapan")) {
+      return "⏱️ Biasanya sistem fertigasi dijadualkan 2 hingga 5 kali sehari (bergantung cuaca & jenis tanaman). Setiap sesi selama 5-15 minit. Gunakan timer untuk automasi.";
+    } else if (msg.includes("cocopeat") || msg.includes("medium")) {
+      return "🌱 Cocopeat (sabut kelapa) adalah medium tanam utama dalam fertigasi kerana ia ringan, saliran baik, dan neutral pH. Ia juga boleh digabung dengan perlit.";
+    } else if (msg.includes("hello") || msg.includes("hai") || msg.includes("hi")) {
+      return "Hai! 👋 Ada apa-apa yang ingin ditanyakan tentang fertigasi? Saya boleh bantu tentang komponen, kelebihan, pH, jadual pengairan & banyak lagi!";
+    } else if (msg.includes("terima kasih") || msg.includes("thank")) {
+      return "Sama-sama! 🌾 Selamat bertani secara moden! Jangan malu bertanya lagi ya.";
+    } else if (msg.includes("kuiz") || msg.includes("soalan")) {
+      return "📝 Cuba jawab kuiz di bahagian 'Exercise' pada laman ini! Soalan tentang fertigasi. 📚 Atau tanya saya apa-apa untuk belajar lebih mendalam.";
+    } else if (msg.includes("baja") && (msg.includes("jenis") || msg.includes("ab"))) {
+      return "🧪 Dalam fertigasi, baja AB Mix adalah standard. Baja A (kalsium nitrat + kalium nitrat) dan B (magnesium sulfat + mikronutrien). Pastikan nisbah ikut jadual tanaman.";
+    } else if (msg.includes("tanaman sesuai") || msg.includes("tanaman apa")) {
+      return "🥬 Tanaman yang sesuai: Cili, tomato, timun, terung, rockmelon, paprika, sayur salad, dan strawberi. Sesuai untuk sayuran berbuah & berdaun.";
+    } else {
+      return "🤖 Maaf, saya belum faham soalan itu. Tanyalah tentang fertigasi: definisi, komponen, kelebihan, pH, jadual, atau medium cocopeat. Atau cuba section Exercise!";
+    }
+  }
+  
+  function handleSend() {
+    const text = chatInput.value.trim();
+    if (text === "") return;
+    addMessage(text, true);
+    chatInput.value = "";
+    const reply = getBotReply(text);
+    setTimeout(() => addMessage(reply, false), 400);
+  }
+  
+  sendBtn.addEventListener('click', handleSend);
+  chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
+  
+  toggleBtn.addEventListener('click', () => { chatWindow.classList.toggle('hidden'); });
+  closeChatBtn.addEventListener('click', () => { chatWindow.classList.add('hidden'); });
+  
+  // Default load home
+  if(!window.location.hash) showSection('home');
+  else { const hash = window.location.hash.substring(1); if(sections[hash]) showSection(hash); else showSection('home'); }
+</script>
+</body>
+</html>
